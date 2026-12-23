@@ -1,14 +1,14 @@
 {
   "name": "RealVoice",
-  "description": "Real Waveform Voice Messages",
+  "description": "Custom Voice Messages with Real Audio Waveform",
   "authors": [
     {
       "name": "Custom",
       "id": "0"
     }
   ],
-  "main": "final.js",
-  "hash": "final-realvoice-100",
+  "main": "real_cvm.js",
+  "hash": "real-cvm-100",
   "vendetta": {
     "icon": "ic_mic"
   }
