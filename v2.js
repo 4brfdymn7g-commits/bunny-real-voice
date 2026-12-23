@@ -59,7 +59,7 @@ let unpatchUpload;
 let unpatchSend;
 const processedAudioMap = new Map();
 
-({
+return {
     onLoad() {
         if (CloudUpload) {
             unpatchUpload = before("upload", CloudUpload.prototype, async function () {
@@ -121,4 +121,4 @@ const processedAudioMap = new Map();
         unpatchSend?.();
         processedAudioMap.clear();
     }
-});
+};
