@@ -62,38 +62,34 @@ const processedAudioMap = new Map();
 return {
     onLoad() {
         if (CloudUpload) {
-            unpatchUpload = before("upload", CloudUpload.prototype, async function () {
+            unpatchUpload = before("upload", CloudUpload.prototype, function () {
                 const item = this.item;
-                if (!item || !item.mimeType?.startsWith("audio/")) return;
+                if (!item || (!item.mimeType?.startsWith("audio/") && !item.filename?.match(/\.(ogg|mp3|m4a|wav)$/i))) return;
 
-                try {
-                    const fileUri = item.uri;
-                    const size = this.preCompressionSize || item.size || 0;
-                    const isOgg = item.filename?.toLowerCase().endsWith(".ogg");
-                    const estimatedDuration = isOgg
-                        ? Math.max(1, Number((size / 6000).toFixed(2)))
-                        : Math.max(1, Number((size / 16000).toFixed(2)));
+                const fileUri = item.uri;
+                const size = this.preCompressionSize || item.size || 0;
+                const isOgg = item.filename?.toLowerCase().endsWith(".ogg");
+                const estimatedDuration = isOgg
+                    ? Math.max(1, Number((size / 6000).toFixed(2)))
+                    : Math.max(1, Number((size / 16000).toFixed(2)));
 
-                    let waveformB64 = "";
-                    if (FileSystem && fileUri) {
-                        const b64 = await FileSystem.readAsStringAsync(fileUri, {
-                            encoding: FileSystem.EncodingType.Base64
-                        });
+                this.filename = "voice-message.ogg";
+                if (item) item.filename = "voice-message.ogg";
+
+                const meta = {
+                    duration_secs: estimatedDuration,
+                    waveform: btoa(String.fromCharCode(...new Uint8Array(64).fill(60)))
+                };
+                processedAudioMap.set("lastVoice", meta);
+
+                if (FileSystem && fileUri) {
+                    FileSystem.readAsStringAsync(fileUri, {
+                        encoding: FileSystem.EncodingType.Base64
+                    }).then((b64) => {
                         const bytes = base64ToUint8Array(b64);
-                        waveformB64 = computeRealWaveform(bytes, estimatedDuration);
-                    }
-
-                    this.filename = "voice-message.ogg";
-                    if (item) item.filename = "voice-message.ogg";
-
-                    processedAudioMap.set("lastVoice", {
-                        duration_secs: estimatedDuration,
-                        waveform: waveformB64
-                    });
-
-                    showToast("تم تحليل الترددات الحقيقية للفويس", getAssetIDByName("ic_mic"));
-                } catch (e) {
-                    console.error("[RealVoice] Error:", e);
+                        meta.waveform = computeRealWaveform(bytes, estimatedDuration);
+                        showToast("تم تحليل الترددات الحقيقية للفويس", getAssetIDByName("ic_mic"));
+                    }).catch(() => {});
                 }
             });
         }
