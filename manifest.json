@@ -1,0 +1,14 @@
+{
+  "name": "RealVoice",
+  "description": "Real Waveform Voice Messages",
+  "authors": [
+    {
+      "name": "Custom",
+      "id": "0"
+    }
+  ],
+  "main": "index.js",
+  "vendetta": {
+    "icon": "ic_mic"
+  }
+}
