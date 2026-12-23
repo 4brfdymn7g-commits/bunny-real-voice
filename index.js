@@ -1,7 +1,7 @@
-import { findByProps } from "@vendetta/metro";
-import { before } from "@vendetta/patcher";
-import { showToast } from "@vendetta/ui/toasts";
-import { getAssetIDByName } from "@vendetta/ui/assets";
+const { findByProps } = vendetta.metro;
+const { before } = vendetta.patcher;
+const { showToast } = vendetta.ui.toasts;
+const { getAssetIDByName } = vendetta.ui.assets;
 
 const CloudUpload = findByProps("CloudUpload")?.CloudUpload;
 const MessageActions = findByProps("sendMessage", "receiveMessage");
@@ -59,7 +59,7 @@ let unpatchUpload;
 let unpatchSend;
 const processedAudioMap = new Map();
 
-export default {
+({
     onLoad() {
         if (CloudUpload) {
             unpatchUpload = before("upload", CloudUpload.prototype, async function () {
@@ -121,4 +121,4 @@ export default {
         unpatchSend?.();
         processedAudioMap.clear();
     }
-};
+});
