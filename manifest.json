@@ -7,8 +7,8 @@
       "id": "0"
     }
   ],
-  "main": "v2.js",
-  "hash": "v2-realvoice-build",
+  "main": "final.js",
+  "hash": "final-realvoice-100",
   "vendetta": {
     "icon": "ic_mic"
   }
